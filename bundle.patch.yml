@@ -1,6 +1,6 @@
-# dsh-memory bundle patch
+# dsh-umem-one bundle patch
 - insert:
-    - id: dsh-memory
-      name: 'dsh-memory'
+    - id: dsh-umem-one
+      name: 'dsh-umem-one'
       config:
         mode: high
