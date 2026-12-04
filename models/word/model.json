@@ -1,0 +1,76 @@
+{
+ "maxlen": 8,
+ "dim": 32,
+ "tensors": {
+  "emb.weight": {
+   "shape": [
+    4086,
+    32
+   ],
+   "offset": 0,
+   "n": 130752
+  },
+  "c3.weight": {
+   "shape": [
+    32,
+    32,
+    3
+   ],
+   "offset": 523008,
+   "n": 3072
+  },
+  "c3.bias": {
+   "shape": [
+    32
+   ],
+   "offset": 535296,
+   "n": 32
+  },
+  "c5.weight": {
+   "shape": [
+    32,
+    32,
+    5
+   ],
+   "offset": 535424,
+   "n": 5120
+  },
+  "c5.bias": {
+   "shape": [
+    32
+   ],
+   "offset": 555904,
+   "n": 32
+  },
+  "fc1.weight": {
+   "shape": [
+    64,
+    64
+   ],
+   "offset": 556032,
+   "n": 4096
+  },
+  "fc1.bias": {
+   "shape": [
+    64
+   ],
+   "offset": 572416,
+   "n": 64
+  },
+  "fc2.weight": {
+   "shape": [
+    1,
+    64
+   ],
+   "offset": 572672,
+   "n": 64
+  },
+  "fc2.bias": {
+   "shape": [
+    1
+   ],
+   "offset": 572928,
+   "n": 1
+  }
+ }
+}
