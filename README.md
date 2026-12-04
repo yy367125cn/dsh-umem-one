@@ -103,3 +103,10 @@ selflearn/
 | 质量分类器 | 0.32MB |
 | 词表 | 8KB |
 | **合计** | **≈ 2.9MB** |
+
+## 许可
+
+- **代码**：MIT（lib/、test/、selflearn/）
+- **文档与数据**：CC BY 4.0（README、models/、评测数据）
+
+引用：yy367125cn (2026). dsh-umem-one.
