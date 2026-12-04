@@ -20,6 +20,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 完整条款：https://creativecommons.org/licenses/by/4.0/legalcode
 
+## 训练语料说明
+
+models/ 下的四个模型均为本项目自研训练（字符级 CNN 架构，无外部预训练权重）。训练语料以自建标注与记忆库抽样为主；其中 maxsim 的预训练阶段使用过 CMRC 2018 公开中文阅读理解数据集（学术用途），发布方不主张该数据集的任何权利，亦不对其可用性作担保。
+
 ## 引用
 
 如果你在研究中使用了本仓库的数据或结论，请引用：
