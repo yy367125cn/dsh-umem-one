@@ -1,18 +1,18 @@
-# dsh-memory
+# dsh-umem-one
 
 DSH 记忆系统插件：本地 SQLite + 自研轻量模型（约 2.9MB，零依赖纯 JS），支持窗口蒸馏、遗忘曲线、五档模式、压缩联动。
 
 ## 安装
 
 ```bash
-dsh plugin --profile web add dsh-memory
+dsh plugin --profile web add dsh-umem-one
 ```
 
 ## 配置
 
 ```yaml
 # cordis.patch.yml
-dsh-memory:
+dsh-umem-one:
   mode: high          # off / low / high / max / ultra（默认 high）
   stores: default     # 库名（可多库）
 ```
