@@ -110,3 +110,7 @@ selflearn/
 - **文档与数据**：CC BY 4.0（README、models/、评测数据）
 
 引用：yy367125cn (2026). dsh-umem-one.
+
+---
+
+Listed on [DSH Plugin Hub](https://dsh-plugin.org/) — a community-maintained DeepSeek Harness (DSH) plugin marketplace.
