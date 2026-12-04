@@ -35,12 +35,12 @@
   },
   "license": "MIT",
   "author": "dsh-memory contributors",
-  "homepage": "https://github.com/YY-yang/dsh-umem-one#readme",
+  "homepage": "https://github.com/yy367125cn/dsh-umem-one#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/YY-yang/dsh-umem-one.git"
+    "url": "git+https://github.com/yy367125cn/dsh-umem-one.git"
   },
   "bugs": {
-    "url": "https://github.com/YY-yang/dsh-umem-one/issues"
+    "url": "https://github.com/yy367125cn/dsh-umem-one/issues"
   }
 }
