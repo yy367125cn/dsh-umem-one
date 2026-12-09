@@ -1,7 +1,7 @@
 {
   "name": "dsh-umem-one",
-  "version": "0.2.5",
-  "description": "DSH memory plugin: context-memory integration with four self-trained char-CNN models (semantic recall / token rerank / quality gate / word segment), self-learning, zero dependencies.",
+  "version": "0.3.0",
+  "description": "DSH context-memory plugin: SQLite single-file memory, local embedding/MaxSim, compaction-aware notes, layered session/global memory.",
   "type": "module",
   "main": "lib/index.mjs",
   "files": [

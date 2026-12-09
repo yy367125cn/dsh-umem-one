@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.3.0（2026-12-10）
+
+### 右链补全（离线切块 → 池 → 记忆）
+- `chunk2mem.mjs`：tier 3 → memories（去重、增量）
+- `pool.mjs`：备洗池 tier 2 → 提升/删除（quality 打分）
+- `sec.mjs`：二次备选 + importance 回写（0.85/0.7/0.6）
+- `auto_ingest.mjs`：串起账本→切块→入库→分档→pool→chunk2mem→sec
+- 触发：压缩时自动（当前会话）+ `/memory ingest` 手动
+
+### 助手内容可检索
+- `includeAssistant` 默认 true（之前排除 tier 5）
+- tier 5 的 raw_tail 重建（7,768 条完整版，平均 649→3,362 字符）
+- tier 5 补 embedding
+- FTS 重建（两列都填）
+
+### 性能优化
+- LIKE 只跑最长的 3 个词（16→3）：chunks 检索 1,225ms → 241ms（5 倍）
+- 加 `idx_chunks_tier` / `idx_chunks_session` 索引
+- LIKE 只查 tier 3/5
+
+### 状态建模
+- 状态 upsert：`当前工作方向` 等状态类记忆写入时自动 supersede 旧版本（6 条 → 1 条）
+- 注入去重：同 title 前缀只留最新
+- next_hint 提前（不再被截断剪掉）
+
+### 实验特性
+- 盲盒注入（随机闪回）：每 N 轮随机抽 1 条 profile/情感记忆
+- 熟悉度加权：`useW = 1 + 0.12 × min(5, use_count)`
+
+### 其他
+- session 路由空值修复（空 sessionId 返回空）
+- 账本原话跨会话误捞修复（加 sessionId 过滤）
+- decision 层映射修复（decision → project，之前错误映射到 fact）
+- 自学习停用（跑完报错 + 产物没用上）
+- 模型路径自适应（`model-path.mjs`，兼容 profile 和 npm 包两种布局）
+
+## 0.2.4
+
+（参见 git 历史）
+
 ## 0.2.0
 
 - 分层记忆：session（对话内）/ global（跨会话）；写入默认 session，
