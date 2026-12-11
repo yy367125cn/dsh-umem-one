@@ -1,13 +1,12 @@
 {
   "name": "dsh-umem-one",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "DSH context-memory plugin: SQLite single-file memory, local embedding/MaxSim, compaction-aware notes, layered session/global memory.",
   "type": "module",
   "main": "lib/index.mjs",
   "files": [
     "lib/",
     "models/",
-    "selflearn/",
     "dict.json",
     "bundle.patch.yml",
     "README.md",
