@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.2（2026-12-11）
+
+### 修复：UI 不显示（panel.js 没打包）
+- `package.json` 的 `files` 没有 `memory-panel/`，`panel.js` 没进 npm 包
+- 后缀 `PLUGIN_DIR` 指向 `lib/`，`CLIENT_FILE` 找 `lib/memory-panel/panel.js`
+- 修复：把 `panel.js` 复制到 `lib/memory-panel/`（`files: lib/` 自动包含）
+
+### 影响
+- 之前 npm 装 dsh-umem-one：**后端能跑，但 UI 不显示**（没有侧边栏/顶部按钮）
+
 ## 0.3.1（2026-12-11）
 
 ### 修复：写死路径（别人装不了）

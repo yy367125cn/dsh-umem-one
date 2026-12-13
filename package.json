@@ -1,6 +1,6 @@
 {
   "name": "dsh-umem-one",
-  "version": "0.3.1",
+  "version": "0.3.3",
   "description": "DSH context-memory plugin: SQLite single-file memory, local embedding/MaxSim, compaction-aware notes, layered session/global memory.",
   "type": "module",
   "main": "lib/index.mjs",
@@ -25,9 +25,11 @@
   },
   "dsh": {
     "bundle": {
-      "patch": [
-        "bundle.patch.yml"
-      ]
+      "patch": "./bundle.patch.yml"
+    },
+    "client": {
+      "inject": [],
+      "platform": "web"
     }
   },
   "scripts": {
@@ -42,5 +44,13 @@
   },
   "bugs": {
     "url": "https://github.com/yy367125cn/dsh-umem-one/issues"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.1.2"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
   }
 }
