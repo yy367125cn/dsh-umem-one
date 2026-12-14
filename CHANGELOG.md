@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0（2026-12-15）— V4.0 本地版
+
+### 上下文-记忆联动
+- 压缩三级联动修通：`compaction/summary` 载荷形态兼容；`compaction/end` 的区间取 summary 的 `shadowedRange`；右链补 import（findLedgers/ingestJsonl/processSession）
+- `chunks.db` 建表（chunks + chunks_fts(trigram) + 触发器 + embedding/embedding_xling）
+- 压缩阈值动态化：`compactLimitOf()` = min(W×0.8, W−maxTokens−65536)，当前 deepseek-flash = 727,040；60/80% 预警用同一基线
+- REINJECT 追加文件锚点；压缩时写「工作集文件」pointer 记忆
+
+### 检索
+- RRF 融合：`base * (1 + 0.10 * rf)`（0.65+0.35rf 会掉 recall）
+- xling 跨语言模型（256 维）：`embedding_xling` 列 + 写入 + 后台 worker_threads 懒回填
+- 文件工作记忆（实验）：锚点全路径 + run_code/pwsh 路径抽取
+- 决策通道接入 buildRecall；bigram 索引；RCFG 参数化 + `maxsimTopN` 开关
+- 经验知识库接口：kb-bridge.mjs + `memory_search(include_kb)`
+- MaxSim 模型升级 maxlen=128（LME s_cleaned 72 题 evidenceRecall@5 66.7%→79.2%）
+
+### 其它
+- `embedding_xling` 迁移、xling 回填；模型目录统一解析（包内 models → 首启拷贝）；fail-loud
+
 ## 0.3.6（2026-12-15）— 从 v4 回移的稳定版修复
 
 ### 压缩联动（修通）

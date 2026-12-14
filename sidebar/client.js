@@ -494,7 +494,8 @@ window.__ModuleLoader__.load({
     }
 
     function ago(iso) {
-      const t = Date.parse(iso || '')
+      // 兼容 ISO 字符串、毫秒数字、空值（后端 lastAt 可能是毫秒数）
+      const t = typeof iso === 'number' ? iso : Date.parse(iso || '')
       if (!isFinite(t)) return ''
       const d = Math.max(0, Date.now() - t)
       const m = Math.floor(d / 60000)
@@ -606,6 +607,9 @@ window.__ModuleLoader__.load({
       const P = 30
       const first = (items[0] && items[0].points) || []
       const n = Math.max(1, first.length - 1)
+      // points 可能是数字数组（后端返回）也可能是 {strength,t} 对象数组，两种都兼容
+      const valOf = (pt) => (typeof pt === 'number' ? pt : (pt && pt.strength))
+      const labOf = (pt) => (pt && typeof pt === 'object' && pt.t) ? String(pt.t) : ''
       const xOf = (i) => P + (i / n) * (W - P * 2)
       const yOf = (v) => H - P - Math.max(0, Math.min(1, Number(v) || 0)) * (H - P * 2)
       const grid = [0, 0.25, 0.5, 0.75, 1].map((v, k) => h('line', {
@@ -620,19 +624,19 @@ window.__ModuleLoader__.load({
         key: 'p' + k, fill: 'none', stroke: CURVE_COLORS[k % CURVE_COLORS.length],
         strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round', opacity: 0.95,
         strokeDasharray: CURVE_DASH[k % CURVE_DASH.length] || undefined,
-        points: (it.points || []).map((pt, i) => xOf(i) + ',' + yOf(pt.strength)).join(' '),
+        points: (it.points || []).map((pt, i) => xOf(i) + ',' + yOf(valOf(pt))).join(' '),
       }, h('title', { key: 'tt' },
         '#' + it.id + ' ' + (it.title || '') +
         (it.layer ? ' · ' + (LAYER_LABEL[it.layer] || it.layer) : '') +
         ' · importance ' + Number(it.importance || 0).toFixed(2))))
       const dots = items.flatMap((it, k) => (it.points || []).map((pt, i) => h('circle', {
-        key: 'd' + k + '-' + i, cx: xOf(i), cy: yOf(pt.strength), r: 2.4,
+        key: 'd' + k + '-' + i, cx: xOf(i), cy: yOf(valOf(pt)), r: 2.4,
         fill: CURVE_COLORS[k % CURVE_COLORS.length],
       })))
       const xLabels = first.map((pt, i) => h('text', {
         key: 'xl' + i, x: xOf(i), y: H - 8, textAnchor: 'middle', fontSize: 9,
         fill: 'var(--dsw-alias-label-tertiary)',
-      }, String(pt.t || '').slice(5)))
+      }, labOf(pt).slice(5)))
       return h('svg', {
         key: 'curve', viewBox: '0 0 ' + W + ' ' + H, width: '100%', style: { height: '172px', display: 'block' },
       }, [...grid, ...yLabels, ...lines, ...dots, ...xLabels])
@@ -1074,7 +1078,11 @@ window.__ModuleLoader__.load({
         h('span', { className: 'mp-mode-desc', key: 'desc' }, levelMeta),
         // 自动回溯（时间关键词）：最近 N 天有活动的会话自动形成记忆
         h('div', { className: 'mp-sl-wrap', key: 'sdays' }, [
-          h('button', { className: 'mp-sl-btn', type: 'button', onClick: () => setSdaysOpen(!sdaysOpen) }, [
+          h('button', {
+            className: 'mp-sl-btn', type: 'button',
+            title: '自动机制：dream 时扫描最近 N 天有活动的会话账本，按时间关键词形成记忆（不是检索范围）',
+            onClick: () => setSdaysOpen(!sdaysOpen),
+          }, [
             h('i', { key: 'd', className: 'mp-sl-dot' + (sdays == null ? '' : ' on') }),
             '自动回溯 ' + (sdays == null ? '—' : sdays) + ' 天',
           ]),
@@ -1216,7 +1224,7 @@ window.__ModuleLoader__.load({
         const n = L.map[k] || 0
         return h('div', { key: 'leg-' + k, className: 'mp-leg' + (n ? '' : ' zero') }, [
           h('span', { key: 'd', className: 'mp-leg-dot', style: { background: colorOf(k, L.order) } }),
-          h('span', { key: 'n', className: 'mp-leg-name' }, LAYER_LABEL[k] || k),
+          h('span', { key: 'n', className: 'mp-leg-name', title: 'memories 表里 layer=fact 的条数（与五通道的 facts 表不是一回事）' }, LAYER_LABEL[k] || k),
           h('span', { key: 'v', className: 'mp-leg-n' }, String(n)),
           h('span', { key: 'p', className: 'mp-leg-pct' }, pct(n, total)),
         ])
@@ -1264,7 +1272,7 @@ window.__ModuleLoader__.load({
         CardHead('layers', '五通道', ch ? '词面基线 88%' : '待重启'),
         ch
           ? h('div', { className: 'mp-ch-list', key: 'l' }, [
-            chRow('事实', ch.facts.n + ' 条 KV',
+            chRow('事实', ch.facts.n + ' 条 KV（facts 表）',
               ch.facts.latest ? ch.facts.latest.key + ' = ' + ch.facts.latest.value : '—', '#4d6bfe'),
             chRow('偏好', ch.prefs.n + ' 条（' + ch.prefs.strong + ' 强 / ' + ch.prefs.weak + ' 弱）',
               ch.prefs.latest ? ch.prefs.latest.topic + ' · ' + ch.prefs.latest.content : '—', '#2fa8c7'),
@@ -1282,13 +1290,17 @@ window.__ModuleLoader__.load({
         (ch && ch.chunks)
           ? h('div', { className: 'mp-ch-scene', key: 'scene' }, [
             h('span', { key: 'l', className: 'mp-ch-scene-l' }, '场景'),
-            h('span', { key: 'p' }, '项目 ' + ch.chunks.scene.project),
-            h('span', { key: 'c' }, '聊天 ' + ch.chunks.scene.chat),
-            h('span', {
-              key: 'y',
-              className: 'mp-ch-you' + (ch.chunks.scene.you < 100 ? ' warn' : ''),
-              title: ch.chunks.scene.you < 100 ? '「你」类偏少 —— v3 的核心是记住人，这块是短板' : '',
-            }, '你 ' + ch.chunks.scene.you),
+            (ch.chunks.scene.project + ch.chunks.scene.chat + ch.chunks.scene.you) > 0
+              ? [
+                h('span', { key: 'p' }, '项目 ' + ch.chunks.scene.project),
+                h('span', { key: 'c' }, '聊天 ' + ch.chunks.scene.chat),
+                h('span', {
+                  key: 'y',
+                  className: 'mp-ch-you' + (ch.chunks.scene.you < 100 ? ' warn' : ''),
+                  title: ch.chunks.scene.you < 100 ? '「你」类偏少 —— v3 的核心是记住人，这块是短板' : '',
+                }, '你 ' + ch.chunks.scene.you),
+              ]
+              : h('span', { key: 'none', className: 'mp-ch-scene-none' }, '未分类（场景分类未启用）'),
           ])
           : null,
         ch
@@ -1505,7 +1517,7 @@ window.__ModuleLoader__.load({
             archiveFiles.map((f) => h('div', { className: 'mp-file', key: f.kind + f.name }, [
               h('span', { className: 'mp-file-dot', key: 'd', style: { background: f.color } }),
               h('span', { className: 'mp-file-name', key: 'n', title: f.name }, f.name),
-              h('span', { className: 'mp-file-meta', key: 'm' }, f.kind + ' · ' + bytes(f.bytes) + ' · ' + ago(f.at)),
+              h('span', { className: 'mp-file-meta', key: 'm' }, f.kind + ' · ' + bytes(f.size != null ? f.size : f.bytes) + ' · ' + ago(f.at)),
             ])))
           : h('div', { className: 'mp-empty', key: 'nf' }, '暂无存档/备份文件。'),
       ])
@@ -1576,7 +1588,7 @@ window.__ModuleLoader__.load({
           ? h('div', { key: 'inj', style: { marginTop: 13 } }, [
             h('div', { key: 'h', className: 'mp-card-meta', style: { marginBottom: 5, textAlign: 'left' } },
               '上次注入 ' + lib.lastInject.chars + ' 字 / ' + lib.lastInject.count + ' 条'),
-            ...lib.lastInject.items.slice(0, 5).map((it) => h('div', { className: 'mp-row', key: 'i' + it.id },
+            ...lib.lastInject.items.slice(0, 12).map((it) => h('div', { className: 'mp-row', key: 'i' + it.id },
               h('div', { className: 'mp-row-main', key: 'm' }, [
                 h('span', { key: 'd', className: 'mp-row-dot', style: { background: colorOf(it.layer || 'fact', L.order) } }),
                 h('span', { key: 'id', className: 'mp-row-id' }, '#' + it.id),
@@ -1601,7 +1613,7 @@ window.__ModuleLoader__.load({
       const candRules = (cands && cands.rules) ? cands.rules : null
       const candCard = h('section', { className: 'mp-card', key: 'cand' }, [
         CardHead('spark', '候选池', candSrc
-          ? String(candSrc.pending) + ' 待提升' + (candSrc.ready != null ? ' · ready ' + candSrc.ready : '')
+          ? String(candSrc.pending) + ' 待提升' + (candSrc.ready != null ? ' · 就绪 ' + candSrc.ready : '')
           : '待接口'),
         candRules
           ? h('div', { className: 'mp-cand-rules', key: 'rules' },
@@ -1610,7 +1622,7 @@ window.__ModuleLoader__.load({
         candItems.length
           ? h('div', { key: 'list', style: { display: 'flex', flexDirection: 'column', gap: 1 } },
             candItems.map((c) => h('div', { className: 'mp-cand', key: 'c-' + c.term }, [
-              h('span', { className: 'mp-cand-tag' + (c.promoted ? ' on' : ''), key: 'g' }, c.promoted ? '已提升' : '待提升'),
+              c.promoted ? null : h('span', { className: 'mp-cand-tag', key: 'g' }, '待提升'),
               h('span', { className: 'mp-cand-term', key: 't', title: c.term }, c.term),
               h('span', { className: 'mp-cand-bar', key: 'b' },
                 h('span', { className: 'mp-cand-fill', style: { width: Math.max(4, ((Number(c.score) || 0) / candMax) * 100) + '%' } })),
@@ -1639,7 +1651,7 @@ window.__ModuleLoader__.load({
               it.body ? h('div', { className: 'mp-row-sub', key: 's', title: it.body }, it.body) : null,
             ])))
           : h('div', { key: 'e', className: 'mp-empty' }, lib ? '还没有召回记录' : '需要重启一次 3081。'),
-        h('div', { className: 'mp-note', key: 'n' }, '按引用次数（注入命中）排序；冷数据 = 从未被召回的记忆（越少越好）。'),
+        h('div', { className: 'mp-note', key: 'n' }, '按引用次数（注入命中）排序；前几条常驻记忆（画像/评测集）会刷榜，属正常。冷数据 = 从未被召回的记忆。'),
       ])
 
       // 开发者模式 v2：分区 + 内嵌查看器

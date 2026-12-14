@@ -1,7 +1,7 @@
 {
   "name": "dsh-umem-one",
-  "version": "0.3.6",
-  "description": "DSH context-memory plugin: SQLite single-file memory, local embedding/MaxSim, compaction-aware notes, layered session/global memory.",
+  "version": "0.4.0",
+  "description": "DSH context-memory plugin: SQLite single-file memory, local embedding/MaxSim, compaction-aware notes, layered session/global memory. (V4.0 local build: RRF fusion, xling, compaction linkage, file workset, kb bridge, maxsim-128)",
   "type": "module",
   "main": "lib/index.mjs",
   "files": [
