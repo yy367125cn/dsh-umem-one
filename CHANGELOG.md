@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.6（2026-12-15）— 从 v4 回移的稳定版修复
+
+### 压缩联动（修通）
+- 右链 import 缺失修复：`findLedgers` / `ingestJsonl` / `processSession` 之前用了但没 import → ReferenceError 被 try/catch 吞掉 → 压缩后右链从未跑过
+- `compaction/summary` 载荷形态兼容（string / 文本块数组 / 其他），不再抛错被吞
+- `compactionRanges`：区间取 `shadowedRange`（`compaction/end` 只有 compactionId/turn）
+- `chunks.db` 建表（`ensureChunksSchema`：chunks + chunks_fts(trigram) + 触发器 + embedding/embedding_xling）；ingest 时写 chunk 向量
+- `tokenBefore` 改用 usage 口径：`contextRatio × compactLimitOf`（之前 estTok 只有几万，真值几十万）
+
+### 压缩阈值动态化
+- `compactLimitOf()` = min(W×0.8, W−maxTokens−65536)；当前 contextWindow=1,048,576、maxTokens=256,000、headroom=65,536 → **727,040**（旧硬编码 678,464 已过期）
+- 60/80% 预警与 contextRatio 用同一基线
+
+### 检索 / 注入
+- **排除自匹配**：query 与记忆标题相同（或前 8 字相同且长度 ≤2.5 倍）→ 不返回它自己（防「用户原话被存成记忆 → 下一轮原样查询命中自己」）；去重候选多取 5 条以补齐 topK
+- **决策通道接入 buildRecall**（五通道之一；0.3.3 里没 import `searchDecisions`，决策从未注入）
+- 模型目录解析：首次启动从包内 `models/` 幂等拷贝到 `DSH_HOME/memory/`；必需模型缺失 fail-loud
+
+### 说明
+- 本版为 0.3.x 稳定线的修复集（从 v4 挑的低风险项）；RRF 融合、xling 跨语言、bigram 索引、kb-bridge、classify 重构等留给 V4
+
 ## 0.3.2（2026-12-11）
 
 ### 修复：UI 不显示（panel.js 没打包）
