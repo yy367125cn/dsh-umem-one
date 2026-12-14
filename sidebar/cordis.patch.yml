@@ -1,0 +1,3 @@
+- insert:
+    - id: memory-panel-ui
+      name: '@local/dsh-memory-panel'
